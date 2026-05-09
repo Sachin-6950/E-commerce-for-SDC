@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="padding: 4rem 1.5rem; min-height: 50vh;">
+  <h1 style="margin-bottom: 1rem; font-size: 2rem;">{{ title }}</h1>
+  <p style="font-size: 1.125rem; color: var(--text-secondary); line-height: 1.6;">
+    This is a placeholder page for the "{{ title }}" section. In a fully completed application, this page would contain detailed information, forms, or related interactive content.
+  </p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 2rem;">Return to Home</a>
+</div>
+{% endblock %}

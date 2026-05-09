@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit Product' if product else 'Add New Product' }} - DSVV Store Admin{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.5rem; max-width: 800px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>{{ 'Edit Product' if product else 'Add New Product' }}</h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn" style="border: 1px solid var(--border-color);">Cancel</a>
+  </div>
+
+  <div style="background: var(--bg-elevated); padding: 2rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+    <form method="POST" enctype="multipart/form-data">
+      <div style="margin-bottom: 1.5rem;">
+        <label for="name" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Product Name</label>
+        <input type="text" id="name" name="name" value="{{ product.name if product else '' }}" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label for="category" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Category</label>
+        <select id="category" name="category" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+          <option value="Literature" {% if product and product.category == 'Literature' %}selected{% endif %}>Literature</option>
+          <option value="Ayurveda" {% if product and product.category == 'Ayurveda' %}selected{% endif %}>Ayurveda</option>
+          <option value="Garments" {% if product and product.category == 'Garments' %}selected{% endif %}>Garments</option>
+          <option value="Yagya Samagri" {% if product and product.category == 'Yagya Samagri' %}selected{% endif %}>Yagya Samagri</option>
+          <option value="DSVV Merchandise" {% if product and product.category == 'DSVV Merchandise' %}selected{% endif %}>DSVV Merchandise</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label for="price" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Price (₹)</label>
+        <input type="number" step="0.01" id="price" name="price" value="{{ product.price if product else '' }}" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+      </div>
+
+      <div style="margin-bottom: 1.5rem; border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Primary Image</label>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Upload a new image file:</p>
+        <input type="file" id="image_file" name="image_file" accept="image/*" style="width: 100%; margin-bottom: 1rem;">
+        
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">OR provide an Image URL:</p>
+        <input type="url" id="image_url" name="image_url" value="{{ product.image if product else '' }}" placeholder="https://example.com/image.jpg" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+      </div>
+
+      <div style="margin-bottom: 1.5rem; border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Additional Images (Thumbnails)</label>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Upload multiple extra images to display in the product gallery.</p>
+        <input type="file" id="additional_images" name="additional_images" accept="image/*" multiple style="width: 100%;">
+        {% if product and product.images %}
+        <div style="margin-top: 1rem; display: flex; gap: 0.5rem; overflow-x: auto;">
+          {% for img in product.images %}
+          <img src="{{ img.image_url }}" style="height: 50px; width: 50px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label for="description" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Description</label>
+        <textarea id="description" name="description" rows="5" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">{{ product.description if product else '' }}</textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.125rem;">{{ 'Update Product' if product else 'Create Product' }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

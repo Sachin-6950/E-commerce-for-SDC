@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DSVV Store{% endblock %}</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css') }}">
+  <style>
+    .location-btn {
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: white;
+      text-align: left;
+    }
+
+    .location-btn:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .loc-label {
+      font-size: 0.75rem;
+      color: #ccc;
+    }
+
+    .loc-value {
+      font-size: 0.875rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--bg-primary);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .modal-body input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+    }
+
+    .modal-body button {
+      width: 100%;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="{{ url_for('index') }}" class="logo">
+        <span class="logoIcon">ॐ</span>
+        Dev Sanskriti Store
+      </a>
+
+      <button class="location-btn" onclick="document.getElementById('locationModal').style.display='flex'">
+        <span class="loc-label">Deliver to</span>
+        <span class="loc-value">
+          📍 {{ session.get('delivery_location', 'Select your address') }}
+        </span>
+      </button>
+
+      <div class="searchBar">
+        <input type="text" placeholder="Search products..." class="searchInput">
+        <button class="btn-primary searchBtn">Search</button>
+      </div>
+
+      <nav class="nav">
+        {% if current_user.is_authenticated %}
+        
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('admin_dashboard') }}" class="navLink" style="color: var(--accent-primary);">
+          <span>Manage</span>
+          <strong>Admin Panel</strong>
+        </a>
+        {% endif %}
+        
+        <a href="#" class="navLink">
+          <span>Hello, {{ current_user.username }}</span>
+          <strong>Account & Lists</strong>
+        </a>
+        <a href="{{ url_for('logout') }}" class="navLink">
+          <span>Sign Out</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="navLink">
+          <span>Hello, sign in</span>
+          <strong>Account & Lists</strong>
+        </a>
+        {% endif %}
+
+        <a href="#" class="navLink">
+          <span>Returns & Orders</span>
+        </a>
+
+        <!-- Access total_items from session directly or pass via context processor -->
+        {% set cart_dict = session.get('cart', {}) %}
+        {% set total_items = 0 %}
+        {% for pid, qty in cart_dict.items() %}
+        {% set total_items = total_items + qty %}
+        {% endfor %}
+
+        <a href="{{ url_for('cart') }}" class="cartLink">
+          <div class="cartIconWrapper">
+            <span class="cartCount">{{ total_items }}</span>
+            🛒
+          </div>
+          <span>Cart</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Flash Messages -->
+    <div class="container" style="padding-top: 1rem;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="backToTop" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+      Back to top
+    </div>
+    <div class="container footer-container">
+      <div class="footer-column">
+        <h3>Get to Know Us</h3>
+        <a href="{{ url_for('static_page', page_name='careers') }}">Careers</a>
+        <a href="{{ url_for('static_page', page_name='blog') }}">Blog</a>
+        <a href="{{ url_for('static_page', page_name='about') }}">About DSVV Store</a>
+      </div>
+      <div class="footer-column">
+        <h3>Make Money with Us</h3>
+        <a href="{{ url_for('static_page', page_name='sell') }}">Sell products on DSVV Store</a>
+        <a href="{{ url_for('static_page', page_name='affiliate') }}">Become an Affiliate</a>
+      </div>
+      <div class="footer-column">
+        <h3>Payment Products</h3>
+        <a href="{{ url_for('static_page', page_name='points') }}">Shop with Points</a>
+      </div>
+      <div class="footer-column">
+        <h3>Let Us Help You</h3>
+        <a href="{% if current_user.is_authenticated %}{{ url_for('account') }}{% else %}{{ url_for('login', next='/account') }}{% endif %}">Your Account</a>
+        <a href="{% if current_user.is_authenticated %}{{ url_for('orders') }}{% else %}{{ url_for('login', next='/orders') }}{% endif %}">Your Orders</a>
+        <a href="{{ url_for('static_page', page_name='help') }}">Help</a>
+      </div>
+    </div>
+    <div class="bottomBar">
+      <p>&copy; 2026 Dev Sanskriti Vishwavidyalaya Store</p>
+    </div>
+  </footer>
+
+  <!-- Location Modal -->
+  <div class="modal-overlay" id="locationModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Choose your location</h3>
+        <button class="modal-close"
+          onclick="document.getElementById('locationModal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Delivery options and delivery speeds may vary for different locations.
+        </p>
+        
+        <button type="button" class="btn" style="width: 100%; margin-bottom: 1rem; border: 1px solid var(--border-color); color: var(--accent-primary);" onclick="geolocateUser(this)">
+          📍 Use current location
+        </button>
+        <div id="geoStatus" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem; text-align: center;"></div>
+        
+        <div style="text-align: center; margin-bottom: 1rem; color: var(--text-secondary);">or</div>
+        
+        <form action="{{ url_for('set_location') }}" method="POST">
+          <input type="text" name="location" id="locationInput" placeholder="Enter Pincode or City" required>
+          <button type="submit" class="btn btn-primary">Apply</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+function geolocateUser(btn) {
+  var status = document.getElementById('geoStatus');
+  if (!navigator.geolocation) {
+    status.innerText = "Geolocation is not supported by your browser";
+    return;
+  }
+  
+  btn.disabled = true;
+  status.innerText = "Locating...";
+  
+  navigator.geolocation.getCurrentPosition(function(position) {
+    var lat = position.coords.latitude;
+    var lon = position.coords.longitude;
+    
+    // Use Nominatim free reverse geocoding API
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+      .then(response => response.json())
+      .then(data => {
+        var city = data.address.city || data.address.town || data.address.village || data.address.county;
+        var pincode = data.address.postcode;
+        var locStr = [];
+        if (city) locStr.push(city);
+        if (pincode) locStr.push(pincode);
+        
+        if (locStr.length > 0) {
+          document.getElementById('locationInput').value = locStr.join(', ');
+          status.innerText = "Location found! Click Apply.";
+          status.style.color = "green";
+        } else {
+          status.innerText = "Could not parse location.";
+        }
+        btn.disabled = false;
+      })
+      .catch(err => {
+        status.innerText = "Error fetching location data.";
+        btn.disabled = false;
+      });
+  }, function() {
+    status.innerText = "Unable to retrieve your location. Permission denied.";
+    btn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>

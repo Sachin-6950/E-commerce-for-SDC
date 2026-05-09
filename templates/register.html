@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+.authContainer {
+  max-width: 400px;
+  margin: 3rem auto;
+  padding: 2rem;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+}
+
+.authTitle {
+  font-size: 1.75rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.formGroup {
+  margin-bottom: 1rem;
+}
+
+.formGroup label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.formGroup input {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.authBtn {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.signInLink {
+  display: block;
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.signInLink a {
+  color: var(--info);
+}
+
+.signInLink a:hover {
+  text-decoration: underline;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="authContainer">
+    <h1 class="authTitle">Create account</h1>
+    
+    <form action="{{ url_for('register') }}" method="POST">
+      <div class="formGroup">
+        <label for="username">Your name</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+      <div class="formGroup">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="formGroup">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6" placeholder="At least 6 characters">
+      </div>
+      <button type="submit" class="btn btn-primary authBtn">Continue</button>
+    </form>
+    
+    <div class="signInLink">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

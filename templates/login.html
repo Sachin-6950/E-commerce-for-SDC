@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+.authContainer {
+  max-width: 400px;
+  margin: 3rem auto;
+  padding: 2rem;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+}
+
+.authTitle {
+  font-size: 1.75rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.formGroup {
+  margin-bottom: 1rem;
+}
+
+.formGroup label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.formGroup input {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.authBtn {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.authDivider {
+  position: relative;
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.authDivider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border-color);
+  z-index: 0;
+}
+
+.authDivider span {
+  position: relative;
+  background-color: var(--bg-elevated);
+  padding: 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  z-index: 1;
+}
+
+.registerBtn {
+  width: 100%;
+  text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="authContainer">
+    <h1 class="authTitle">Sign in</h1>
+    
+    <form action="{{ url_for('login') }}" method="POST">
+      <div class="formGroup">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="formGroup">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary authBtn">Continue</button>
+    </form>
+    
+    <div class="authDivider">
+      <span>New to Amazin?</span>
+    </div>
+    
+    <a href="{{ url_for('register') }}" class="btn btn-secondary registerBtn">Create your Amazin account</a>
+  </div>
+</div>
+{% endblock %}
